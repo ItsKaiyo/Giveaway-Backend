@@ -43,20 +43,26 @@ app.get("/api/ai", async (req, res) => {
     }
 
     let url = endpoint + "?prompt=" + encodeURIComponent(prompt);
-
     if (model === "gptnano" && imageUrl) {
       url += "&imageUrl=" + encodeURIComponent(imageUrl);
     }
 
-    const response = await fetch(url);
-    const data = await response.json();
+    const aiRes = await fetch(url);
+    const aiData = await aiRes.json();
+
+    let text =
+      aiData?.result?.response ||
+      aiData?.response ||
+      aiData?.message ||
+      (typeof aiData === "string" ? aiData : null) ||
+      (typeof aiData?.result === "string" ? aiData.result : null);
 
     res.json({
       success: true,
       model,
-      result: data
+      result: text || null
     });
-  } catch {
+  } catch (err) {
     res.status(500).json({
       success: false,
       error: "ai_service_error"
